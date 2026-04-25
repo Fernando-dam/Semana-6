@@ -1,0 +1,40 @@
+---
+import Layout from '../layouts/Layout.astro';
+import ProjectCard from '../components/ProjectCard.astro';
+
+let proyectos = [];
+let error = false;
+
+try {
+  const res = await fetch('http://localhost/wordpress/wp-json/wp/v2/proyecto');
+  if (!res.ok) throw new Error('Error al conectar con WordPress');
+  proyectos = await res.json();
+} catch (e) {
+  error = true;
+}
+---
+
+<Layout title="Proyectos | Mi Portfolio">
+  <h1 style="font-size: 2rem; margin-bottom: 2rem;">Mis Proyectos</h1>
+
+  {error && (
+    <p style="color: #f87171; background: #1a1a1a; padding: 16px; border-radius: 8px; border: 1px solid #333;">
+      ⚠️ No se pudieron cargar los proyectos. WordPress puede estar apagado.
+    </p>
+  )}
+
+  {!error && proyectos.length === 0 && (
+    <p style="color: #888;">No hay proyectos publicados aún.</p>
+  )}
+
+  <div style="display: grid; gap: 20px;">
+    {proyectos.map((proyecto: any) => (
+      <ProjectCard
+        titulo={proyecto.title.rendered}
+        descripcion={proyecto.content.rendered}
+        tecnologias={proyecto.acf?.tecnologias || []}
+        slug={proyecto.slug}
+      />
+    ))}
+  </div>
+</Layout>

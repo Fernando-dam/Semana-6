@@ -1,0 +1,44 @@
+---
+import Layout from '../../layouts/Layout.astro';
+
+export async function getStaticPaths() {
+  let proyectos: any[] = [];
+
+  try {
+    const res = await fetch('http://localhost/wordpress/wp-json/wp/v2/proyecto');
+    if (res.ok) proyectos = await res.json();
+  } catch (e) {
+    proyectos = [];
+  }
+
+  return proyectos.map((proyecto: any) => ({
+    params: { slug: proyecto.slug },
+    props: { proyecto }
+  }));
+}
+
+const { proyecto } = Astro.props;
+---
+
+<Layout title={`${proyecto.title.rendered} | Mi Portfolio`}>
+  <a href="/proyectos"
+    style="color: #6366f1; text-decoration: none; display: inline-block; margin-bottom: 2rem;">
+    ← Volver a proyectos
+  </a>
+
+  <h1 style="font-size: 2rem; margin-bottom: 1.5rem;">
+    {proyecto.title.rendered}
+  </h1>
+
+  <div style="background: #1a1a1a; border: 1px solid #333; border-radius: 10px; padding: 24px; color: #aaa; line-height: 1.8;"
+    set:html={proyecto.content.rendered}>
+  </div>
+
+  {proyecto.descripcion_corta && (
+    <div style="margin-top: 20px; padding: 16px; background: #111; border-radius: 8px; border: 1px solid #222;">
+      <p style="color: #888; font-size: 0.9rem;">
+        <strong style="color: #fff;">Descripción corta:</strong> {proyecto.descripcion_corta}
+      </p>
+    </div>
+  )}
+</Layout>
